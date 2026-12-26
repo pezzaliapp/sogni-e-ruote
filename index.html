@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sogni e ruote</title>
+<link rel="canonical" href="https://www.alessandropezzali.it/sogni-e-ruote/">
+<meta name="description" content="Simulatore statistico e culturale sul Lotto: Smorfia, frequenze, ritardi e probabilità su estrazioni reali. 18+, non prevede i numeri e non invita a giocare.">
+<meta name="claude:search" content="Simulatore statistico e culturale sul Lotto italiano, in lingua italiana, solo per adulti e senza gioco in denaro. Mostra le estrazioni reali dal 1939, frequenze e ritardi dei 90 numeri per ruota, trasforma un sogno in numeri con la Smorfia e calcola probabilità, premi e risultato storico di una simulazione. Aspetto blu maiolica e giallo limone, con un'urna illustrata e un tabellone tipo tombola.">
+<style>
+@font-face{font-family:"Alfa Slab One";src:url(fonts/alfa.woff2) format("woff2");font-display:swap}@font-face{font-family:Figtree;font-weight:300 900;src:url(fonts/figtree.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a3a);--ink:light-dark(#10204a,#eef3ff);--soft:light-dark(#e6eeff,#152a59);--line:light-dark(#b9c9ee,#35508c);--red:#d42a2a;--blue:#1446a8;--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1100px)/2))}
+h1,h2{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400;line-height:1.08;margin:0 0 10px}h1{font-size:clamp(36px,7vw,52px)}h2{font-size:clamp(25px,4vw,34px)}
+p{margin:0 0 14px;max-width:66ch}small{font-size:14px}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.ball{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#ffe9a0 60%,#e9b92a);color:#10204a;font-weight:800;font-size:19px;border:0;padding:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero svg{width:100%;max-height:340px}.drum{transform-origin:200px 140px;animation:t 14s linear infinite}@keyframes t{to{transform:rotate(360deg)}}
+.hero select{background:#fff;color:#10204a;border:0}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr);gap:14px}.hero svg{max-height:210px}}
+</style>
+<header><p style="max-width:none;background:#fff;color:#10204a;border-radius:10px;padding:10px 14px"><b>18+ · Simulatore statistico e culturale.</b> Non è un sito di gioco, non prevede i numeri e non invita a giocare. <a href="#disclaimer" style="color:#1446a8;font-weight:800">Leggi il disclaimer</a></p><div class="hero"><div>
+<h1>Sogni e ruote</h1>
+<p>Scrivi un sogno, scopri i numeri della Smorfia e mettili alla prova sulle estrazioni vere del Lotto.</p>
+<div class="row"><label for="ruota">Ruota</label><select id="ruota"></select></div>
+<div class="row" id="last" aria-live="polite"></div>
+<small id="when">Carico l'archivio delle estrazioni…</small></div>
+<svg viewBox="0 0 400 300" role="img" aria-label="Urna del Lotto con i numeri">
+<path d="M0 262h400v38H0z" fill="#0d337f"/><path d="M92 262 L176 128h48l84 134h-34l-74-104-74 104z" fill="#b8791c"/><path d="M200 158l74 104h34L224 128h-24z" fill="#8c570e"/>
+<g class="drum"><circle cx="200" cy="140" r="112" fill="#2b62cf"/><circle cx="200" cy="140" r="112" fill="none" stroke="#ffd23f" stroke-width="12"/><g stroke="#ffd23f" stroke-width="4"><path d="M200 28v224M88 140h224M121 61l158 158M279 61L121 219"/></g>
+<g font-family="Figtree,sans-serif" font-weight="800" font-size="19" text-anchor="middle" fill="#10204a" id="urn"></g></g>
+<circle cx="200" cy="140" r="17" fill="#d42a2a"/><circle cx="195" cy="134" r="5" fill="#ff8d7d"/><path d="M200 140l128 34" stroke="#8c570e" stroke-width="9" stroke-linecap="round"/><circle cx="332" cy="175" r="13" fill="#d42a2a"/></svg>
+</div></header>
+
+<style>#sogno{background:var(--sun);color:#10204a}#sogno input{width:100%;background:#fff;color:#10204a;border:0;min-height:54px}#sogno .chip{background:#fff;color:#10204a;border:0}#sogno .chip[aria-pressed=true]{background:var(--red);color:#fff}</style>
+<section id="sogno"><h2>Che cosa hai sognato?</h2>
+<p><label for="dream">Scrivi il sogno: la Smorfia napoletana lo traduce in numeri. È una tradizione popolare, non un metodo per prevedere le estrazioni. Tocca un numero per simularlo.</label></p>
+<div class="row"><input id="dream" maxlength="300" autocomplete="off" value="Mia mamma beveva il caffè in giardino"></div>
+<div class="row" id="chips" aria-live="polite"></div></section>
+
+<style>
+#board{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;background:#1446a8;padding:8px;border-radius:12px;margin-bottom:12px}
+#board button{padding:3px 0;min-height:52px;border:0;border-radius:6px;color:#10204a;line-height:1.1;font-weight:800;font-size:17px}#board i{display:block;font:400 13px Figtree,sans-serif}
+#board button[aria-pressed=true]{background:var(--red)!important;color:#fff}
+@media(max-width:700px){#board{grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;padding:5px}#board button{min-height:46px}}
+</style>
+<section><h2>Il tabellone dei 90</h2>
+<p id="bnote">Più il giallo è acceso, più il valore è alto.</p>
+<div class="row"><button id="vf" aria-pressed="true">Uscite</button><button id="vr" aria-pressed="false">Ritardo</button>
+<label for="per">Periodo</label><select id="per"><option value="100">Ultime 100</option><option value="1000" selected>Ultime 1.000</option><option value="0">Tutto l'archivio</option></select></div>
+<div id="board"></div>
+<div class="row"><button id="gc">Tre a caso</button><button id="gf">Tre più usciti</button><button id="gr">Tre in ritardo</button><button id="undo">Annulla</button><button id="clr">Svuota</button></div></section>
+
+<style>
+#calc{background:var(--soft)}.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;margin:18px 0}.res b{display:block;font:400 clamp(22px,3.4vw,32px)/1.15 "Alfa Slab One",serif}.res .hot b{color:light-dark(#c01f1f,#ff8d7d)}
+@media(max-width:760px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="calc"><h2>La tua simulazione</h2>
+<div class="row" id="mine"></div>
+<div class="row" id="sorti"></div>
+<div class="res" id="res" aria-live="polite"></div>
+<p id="hist"></p>
+<p><small>Simulazione senza denaro: 1 euro teorico a estrazione su questa sorte e ruota, con i premi lordi di oggi applicati anche al passato.</small></p></section>
+
+<style>.bars{display:grid;gap:12px;margin:18px 0}.bars div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center}.bars span{height:30px;background:var(--soft);border-radius:4px;overflow:hidden}.bars u{display:block;height:100%;background:var(--blue)}.bars div:last-child u{background:var(--sun)}@media(max-width:500px){.bars div{grid-template-columns:minmax(0,1fr) 4.5em}.bars em{grid-column:1/-1}}.bars em{font-style:normal}</style>
+<section><h2>I ritardatari escono di più?</h2>
+<p>Prova sull'archivio della ruota scelta: a ogni estrazione puntiamo un solo numero, usando solo i dati precedenti. Ecco quante volte sarebbe uscito.</p>
+<div class="bars" id="bars"></div>
+<p id="verd"></p></section>
+
+<style>footer{background:#0d2350;color:#fff}footer a{color:#ffd23f}footer h3{margin:22px 0 4px;font-size:18px}</style>
+<footer id="disclaimer"><h2>Il sogno sì, le illusioni no</h2>
+<p><b>Vietato ai minori di 18 anni. Il gioco può causare dipendenza patologica.</b> Se il gioco preoccupa te o una persona vicina, chiama il Telefono Verde nazionale dell'Istituto Superiore di Sanità: <b>800 558822</b>, anonimo e gratuito, dal lunedì al venerdì, ore 10-16.</p>
+<h3>Che cos'è questa pagina</h3>
+<p>Un progetto gratuito di statistica e cultura popolare. Non raccoglie giocate, non vende pronostici, non contiene pubblicità, non rimanda a operatori di gioco e non riceve compensi da loro.</p>
+<h3>Nessuna previsione</h3>
+<p>Ogni estrazione è indipendente. Frequenze, ritardi, Smorfia e risultati passati non aumentano le probabilità di vincita. In media chi gioca perde denaro. Nulla in questa pagina è un consiglio o un invito a giocare.</p>
+<h3>Dati e responsabilità</h3>
+<p>I numeri, dal 7 gennaio 1939, provengono dall'archivio pubblico <a href="https://github.com/robyzarra72/lotto-data">lotto-data</a>, che indica come fonte il concessionario. Possono contenere errori o ritardi. Fa fede solo il bollettino ufficiale dell'Agenzia delle dogane e dei monopoli. Premi e probabilità sono indicativi e al lordo delle ritenute. Nei limiti di legge, l'autore non risponde delle decisioni prese in base a questa pagina.</p>
+<h3>Indipendenza e marchi</h3>
+<p>Pagina non ufficiale, non collegata né approvata da ADM, dallo Stato o dal concessionario del Lotto. Nomi e marchi appartengono ai rispettivi titolari e sono usati solo per descrivere il gioco.</p>
+<h3>Privacy</h3>
+<p>Nessun account, cookie, statistica o pubblicità. Il sogno, i numeri e le scelte restano nella memoria di questo browser e non vengono inviati all'autore. Il servizio che ospita la pagina può registrare dati tecnici, come l'indirizzo IP, secondo la propria informativa: per GitHub Pages vale la <a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">privacy di GitHub</a>.</p>
+<p><button id="forget">Cancella i dati salvati</button> <span id="fok" role="status"></span></p>
+</footer>
+
+<script>{
+const $=i=>document.getElementById(i),fmt=(x,d=0)=>x.toLocaleString('it-IT',{maximumFractionDigits:d,minimumFractionDigits:d,useGrouping:'always'});
+const R={BA:'Bari',CA:'Cagliari',FI:'Firenze',GE:'Genova',MI:'Milano',NA:'Napoli',PA:'Palermo',RM:'Roma',TO:'Torino',VE:'Venezia',RN:'Nazionale'},K=Object.keys(R);
+const S=[['Estratto',11.23],['Ambo',250],['Terno',4500],['Quaterna',120000],['Cinquina',6000000]];
+// etichetta|altre parole del sogno
+const SM=`L'Italia|patria
+La bambina|bimba piccola
+La gatta|gatto gatti micio
+Il maiale|porco
+La mano|mani dito dita
+Lo sguardo a terra|vergogna
+Il vaso|vasi anfora
+La Madonna|maria
+La figliolanza|parto nascita neonato incinta
+I fagioli|legumi
+I topolini|topo topi ratto
+I soldati|soldato militare guerra
+Sant'Antonio|santo
+L'ubriaco|ubriachi sbronza
+Il ragazzo|bambino figlio
+Il sedere|culo
+La disgrazia|sfortuna incidente
+Il sangue|ferita
+La risata|ridere ridevo rideva
+La festa|compleanno ballo ballare
+La donna nuda|nudo nudi
+Il matto|pazzo pazzia
+Lo sciocco|scemo stupido
+Le guardie|polizia poliziotto carabiniere carabinieri
+Natale|presepe regalo regali
+Annarella|anna
+Il pitale|bagno gabinetto
+Il seno|tette
+Il padre|papà babbo
+Le palle del tenente|proiettile palla pallone
+Il padrone di casa|affitto capo
+Il capitone|anguilla serpente pesce mare
+Gli anni di Cristo|gesù croce
+La testa|capelli
+L'uccellino|uccello uccelli volare volavo
+Le nacchere|castagne
+Il monaco|frate prete
+Le botte|lite litigio pugno
+La corda|nodo
+La noia|noioso
+Il coltello|coltelli lama
+Il caffè|bar tazzina
+La donna al balcone|balcone finestra
+Il carcere|prigione cancello
+Il vino buono|vino bottiglia
+I soldi|denaro soldo ricco banca
+Il morto|morta
+Il morto che parla|nonno nonna fantasma
+Il pezzo di carne|carne bistecca
+Il pane|forno panino
+Il giardino|albero alberi prato
+La mamma|madre
+Il vecchio|anziano
+Il cappello|cappelli
+La musica|canzone cantare cantavo
+La caduta|cadere cadevo cadeva
+Il gobbo|gobba
+Il pacco|scatola
+I peli|barba
+Il lamento|lamenti
+Il cacciatore|caccia
+Il morto ammazzato|omicidio
+La sposa|matrimonio sposo nozze
+La marsina|vestito giacca
+Il pianto|piangere piangevo piangeva lacrime
+Le due zitelle|zitella
+Il totano nella chitarra|chitarra calamaro
+La zuppa cotta|minestra
+Sottosopra|capriola
+Il palazzo|casa grattacielo
+L'uomo spregevole|traditore
+La meraviglia|stupore
+L'ospedale|medico dottore malattia
+La grotta|caverna
+Pulcinella|maschera carnevale
+La fontana|acqua pioggia
+I diavoletti|diavolo inferno
+La bella ragazza|ragazza fidanzata
+Il ladro|ladri furto
+La bocca|bacio denti dente
+I fiori|fiore rosa rose
+La tavola imbandita|tavola cena pranzo mangiare
+Il maltempo|temporale tempesta fulmine
+La chiesa|campane
+Le anime del purgatorio|anima anime
+La bottega|negozio mercato
+I pidocchi|insetto insetti
+I caciocavalli|formaggio
+La vecchia|strega befana
+La paura|incubo scappare scappavo`.split('\n').map(x=>x.split('|'));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z]+/g)||[],stop=new Set('sant della degli buono bella uomo parla casa due che nella anni'.split(' '));
+const keys=SM.map(([a,b])=>new Set([...norm(a).filter(w=>w.length>3&&!stop.has(w)),...norm(b)]));
+const dream=t=>{const o=[];for(const w of norm(t))keys.forEach((k,i)=>{if(k.has(w)&&!o.includes(i+1))o.push(i+1)});return o};
+const C=(n,k)=>{if(k>n)return 0;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return r};
+let st={ruota:'NA',nums:[52,42,51],s:1,per:'1000',view:'f',dream:$('dream').value},old=[],W={},days={};
+try{Object.assign(st,JSON.parse(localStorage.getItem('ser1'))||{})}catch(e){}
+Object.assign(st,window.claude?.hot?.data||{});
+window.claude?.hot?.snapshot?.(()=>st);
+const stats=()=>{const d=W[st.ruota],n=+st.per?Math.min(+st.per,d.length):d.length,f=Array(91).fill(0),r=Array(91).fill(d.length);
+ for(let i=d.length-n;i<d.length;i++)for(const x of d[i])f[x]++;d.forEach((e,i)=>e.forEach(x=>r[x]=d.length-1-i));return{f,r,n}};
+const top=(a,n)=>[...Array(90).keys()].map(i=>i+1).sort((x,y)=>a[y]-a[x]).slice(0,n);
+const day=s=>new Date(s+'T12:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const set=n=>{old.push(st.nums);st.nums=n;if(st.s>=n.length)st.s=Math.max(0,Math.min(n.length,5)-1);draw()};
+const tog=n=>{if(st.nums.includes(n))set(st.nums.filter(x=>x!==n));else if(st.nums.length<10)set([...st.nums,n]);else $('bnote').textContent='Puoi simulare al massimo 10 numeri: togline uno.'};
+const chips=()=>{const o=dream(st.dream);$('chips').innerHTML=o.length?o.map(n=>`<button class="chip" data-n="${n}" aria-pressed="${st.nums.includes(n)}">${n} · ${SM[n-1][0]}</button>`).join('')+(o.length>1?'<button class="chip" id="useall">Simula tutti</button>':''):'Nessuna parola riconosciuta. Prova con mare, nonna, soldi, casa o gatto.'};
+const test=()=>{const d=W[st.ruota],f=Array(91).fill(0),l=Array(91).fill(-1);let hr=0,hf=0,n=0;
+ d.forEach((e,i)=>{if(i>=100){let a=1,b=1;for(let x=2;x<91;x++){if(l[x]<l[a])a=x;if(f[x]>f[b])b=x}n++;if(e.includes(a))hr++;if(e.includes(b))hf++}
+  for(const x of e){f[x]++;l[x]=i}if(i>=100)for(const x of d[i-100])f[x]--});return{n,r:hr/n*100,f:hf/n*100}};
+let tested='';
+function draw(){
+ try{localStorage.setItem('ser1',JSON.stringify(st))}catch(e){}
+ const d=W[st.ruota],{f,r,n}=stats(),v=st.view==='f'?f:r,mn=Math.min(...v.slice(1)),mx=Math.max(...v.slice(1));
+ $('last').innerHTML=d.at(-1).map(x=>`<span class="ball">${x}</span>`).join('');$('when').textContent='Ultima estrazione in archivio: '+day(days[st.ruota].at(-1))+'.';
+ $('vf').setAttribute('aria-pressed',st.view==='f');$('vr').setAttribute('aria-pressed',st.view==='r');$('per').disabled=st.view==='r';
+ $('bnote').textContent=st.view==='f'?`Quante volte è uscito ogni numero su ${R[st.ruota]} in ${fmt(n)} estrazioni. In media ci si aspetta ${fmt(n/18,1)} uscite.`:`Da quante estrazioni ogni numero manca su ${R[st.ruota]}.`;
+ $('board').innerHTML=v.slice(1).map((x,i)=>`<button data-n="${i+1}" aria-pressed="${st.nums.includes(i+1)}" style="background:color-mix(in srgb,#ffc61a ${Math.round((x-mn)/(mx-mn||1)*100)}%,#fffaea)">${i+1}<i>${x}</i></button>`).join('');
+ chips();
+ const m=st.nums.length;$('mine').innerHTML=m?st.nums.map(x=>`<button class="ball" data-n="${x}" aria-label="Togli ${x}">${x}</button>`).join(''):'Scegli da 1 a 10 numeri dal tabellone o dal sogno.';
+ $('sorti').innerHTML=S.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===st.s}" ${i>=m?'disabled style="opacity:.45"':''}>${s[0]}</button>`).join('');
+ if(!m){$('res').innerHTML='';$('hist').textContent=''}else{
+  const k=st.s+1,q=S[st.s][1]/C(m,k);let p=0;for(let h=k;h<=5;h++)p+=C(m,h)*C(90-m,5-h)/C(90,5);
+  let w=0,won=0;for(const e of d){const h=e.filter(x=>st.nums.includes(x)).length;if(h>=k){w++;won+=q*C(h,k)}}
+  const ev=S[st.s][1]*C(5,k)/C(90,k);
+  $('res').innerHTML=[[`1 su ${fmt(1/p,1/p<1000?1:0)}`,'probabilità a estrazione'],[fmt(q,2)+' €','premio lordo per combinazione vincente'],[fmt(ev,2)+' €','ritorno medio atteso per euro'],[(won-d.length>0?'+':'')+fmt(won-d.length)+' €','risultato su tutto l\'archivio','hot']].map(a=>`<div class="${a[2]||''}"><b>${a[0]}</b>${a[1]}</div>`).join('');
+  $('hist').textContent=`Dal ${days[st.ruota][0].slice(0,4)} su ${R[st.ruota]}: ${fmt(d.length)} estrazioni, ${w===1?'1 vincente':fmt(w)+' vincenti'}, ${fmt(d.length)} € di puntate simulate e ${fmt(won)} € di premi simulati.`}
+ if(tested!==st.ruota){tested=st.ruota;const t=test();$('bars').innerHTML=[['Il più in ritardo',t.r],['Il più uscito nelle ultime 100',t.f],['Un numero qualsiasi (teoria)',100/18]].map(a=>`<div><em>${a[0]}</em><span><u style="width:${a[1]*10}%"></u></span><b>${fmt(a[1],2)}%</b></div>`).join('');
+  const se=Math.sqrt(1/18*17/18/t.n)*100,ok=Math.max(Math.abs(t.r-100/18),Math.abs(t.f-100/18))<2.5*se;
+  $('verd').textContent=`Prova su ${fmt(t.n)} estrazioni. `+(ok?'Le differenze rientrano nelle normali oscillazioni del caso: nessun metodo batte la scelta casuale.':'Qui una differenza è più ampia del solito: provando molte ruote può capitare per caso, e non indica i numeri futuri.')}
+}
+const start=()=>{
+ $('ruota').innerHTML=K.map(k=>`<option value="${k}">${R[k]}</option>`).join('');$('ruota').value=st.ruota;$('per').value=st.per;$('dream').value=st.dream;
+ $('ruota').onchange=e=>{st.ruota=e.target.value;draw()};$('per').onchange=e=>{st.per=e.target.value;draw()};
+ $('dream').oninput=e=>{st.dream=e.target.value;chips()};$('vf').onclick=()=>{st.view='f';draw()};$('vr').onclick=()=>{st.view='r';draw()};
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){const f=b.closest('#board'),n=b.dataset.n;tog(+n);if(f)$('board').children[n-1].focus({preventScroll:true})}else if(b.dataset.s){st.s=+b.dataset.s;draw()}else if(b.id==='useall')set([...new Set([...st.nums,...dream(st.dream)])].slice(0,10))});
+ $('forget').onclick=()=>{try{localStorage.removeItem('ser1');$('fok').textContent='Dati cancellati da questo browser.'}catch(e){$('fok').textContent='Non riesco ad accedere alla memoria del browser.'}};
+ $('gc').onclick=()=>{const s=new Set;while(s.size<3){const a=crypto.getRandomValues(new Uint32Array(1))[0];if(a<4294967280)s.add(a%90+1)}set([...s])};
+ $('gf').onclick=()=>set(top(stats().f,3));$('gr').onclick=()=>set(top(stats().r,3));$('clr').onclick=()=>set([]);$('undo').onclick=()=>{if(old.length){st.nums=old.pop();st.s=Math.max(0,Math.min(st.s,st.nums.length-1));draw()}};
+ draw()};
+$('urn').innerHTML=[[200,70,7],[262,115,52],[245,190,42],[155,190,90],[138,115,33],[200,215,18]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="20" fill="#fff3c4"/><text x="${a[0]}" y="${a[1]+7}">${a[2]}</text>`).join('');
+(async()=>{try{
+ const x=await fetch('estrazioni.csv',{cache:'no-cache'});if(!x.ok)throw 0;const rd=x.body.getReader(),dec=new TextDecoder;let t='',b=0;
+ for(;;){const{done,value}=await rd.read();if(done)break;b+=value.length;t+=dec.decode(value,{stream:true});$('when').textContent=`Carico l'archivio: ${fmt(b/1024)} KB`}
+ const L=t.trim().split('\n'),H=L[0].trim().split(',').slice(1);H.forEach(k=>{W[k]=[];days[k]=[]});
+ for(const l of L.slice(1)){const c=l.trim().split(',');H.forEach((k,i)=>{if(c[i+1]){W[k].push(c[i+1].split(' ').map(Number));days[k].push(c[0])}})}
+ start()}catch(e){console.error(e);$('when').textContent='Archivio non raggiungibile. Ricarica la pagina.'}})();
+}</script></body></html>
