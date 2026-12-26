@@ -8,7 +8,7 @@ Online: https://www.alessandropezzali.it/sogni-e-ruote/
 
 ## Pubblicazione
 
-In **Settings > Pages > Source** scegli **GitHub Actions**, poi avvia "Aggiorna e pubblica" dalla scheda Actions. L'archivio si aggiorna dopo le estrazioni di martedì, giovedì, venerdì e sabato, con un recupero ogni mattina.
+In **Settings > Pages** la sorgente è **Deploy from a branch**, ramo `main`, cartella principale. L'archivio si aggiorna dopo le estrazioni di martedì, giovedì, venerdì e sabato, con un recupero ogni mattina.
 
 ## Licenze
 
